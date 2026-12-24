@@ -31,7 +31,7 @@ await Promise.all([
   }, phone),
   test('Paginación, búsqueda y etiquetas', async (p) => {
     await p.goto(URL_ + '/publicaciones'); await p.waitForSelector('.card'); ok(await p.locator('.card').count() === 9, 'primera página');
-    await p.click('text=Cargar más'); await p.waitForFunction(() => document.querySelectorAll('.card').length === 12); ok(!(await p.locator('text=Cargar más').count()), 'no hay más');
+    await p.click('text=Cargar más'); await p.waitForFunction(() => document.querySelectorAll('.card').length === 13); ok(!(await p.locator('text=Cargar más').count()), 'no hay más');
     await p.fill('[type=search]', 'jupiter'); await p.click('button:has-text("Buscar")'); await p.waitForURL('**q=jupiter'); await p.waitForSelector('.card');
     await p.fill('[type=search]', 'saturno'); await p.click('button:has-text("Buscar")'); await p.waitForSelector('text=Ninguna publicación coincide');
     await p.goto(URL_ + '/search/label/Etiqueta%20par'); await p.waitForSelector('h1:has-text("Etiqueta par")'); await p.waitForSelector('.card'); ok(await p.locator('.card').count() === 6, 'redirección de etiqueta antigua');
@@ -96,6 +96,17 @@ await Promise.all([
     await p.goto(URL_ + '/p/interactiva.html'); await p.frameLocator('iframe').locator('#o:has-text("aislada")').waitFor(); ok(await p.frameLocator('iframe').locator('#o').textContent() === 'aislada', 'iframe aislado');
     await p.goto(URL_ + '/p/reloj.html'); await p.waitForSelector('.zones li'); const [u, a] = await p.locator('.clock-main dd').allTextContents(); const s = (x) => x.split(':').reduce((q, y) => q * 60 + +y, 0); ok((s(a) - s(u) + 86400) % 86400 === 37, 'TAI−UTC');
   }),
+  test('Entrada con cuestionario: se ejecuta aislada', async (p) => { await p.goto(P(14)); await p.frameLocator('iframe').locator('text=cuestionario activo').waitFor(); }),
+  test('Noticias y NASA: respuesta, saneado, fallo y comentarios en página', async (p) => {
+    // Los servicios externos se simulan: no son accesibles desde el entorno de pruebas.
+    let up = true;
+    await p.route('https://api.rss2json.com/**', (r) => (up ? r.fulfill({ json: { status: 'ok', items: [{ title: 'Noticia &amp; <img src=x onerror=window.__xss=1>', link: 'https://ejemplo.test/' + encodeURIComponent(r.request().url().slice(-9)), pubDate: '2026-01-02 03:04:05', description: '<b>Texto</b>' }, { title: 'mala', link: 'javascript:alert(1)' }] } }) : r.abort()));
+    await p.route('https://api.nasa.gov/**', (r) => r.fulfill({ json: { title: 'Imagen de prueba', date: '2026-01-02', explanation: 'Texto', url: 'https://ejemplo.test/a.jpg', media_type: 'image' } }));
+    await p.goto(URL_ + '/p/noticias.html'); await p.waitForSelector('.news .card'); ok(await p.locator('.news .card').count() === 3, 'una por fuente, sin enlaces javascript:'); ok(!(await p.evaluate(() => window.__xss)), 'XSS en titulares');
+    await fill(p, 'Lectora', 'Comento la página'); await p.waitForSelector('.thread li:has-text("Lectora")');
+    await p.goto(URL_ + '/p/apod.html'); await p.waitForSelector('.apod h2:has-text("Imagen de prueba")');
+    up = false; await p.evaluate(() => sessionStorage.clear()); await p.goto(URL_ + '/p/noticias.html'); await p.waitForSelector('text=Las fuentes de noticias no responden');
+  }),
   test('Tabla periódica', async (p) => { await p.goto(URL_ + '/tabla-periodica'); await p.waitForSelector('.el'); ok(await p.locator('.el').count() === 118, '118 elementos'); await p.click('[aria-label^="Oro,"]'); await p.waitForSelector('.el-card h2:has-text("Oro")'); }, phone),
   test('Animaciones: respeta la preferencia de movimiento reducido', async (p) => {
     await p.goto(URL_); await p.waitForSelector('.cosmos[data-mode=still]'); await p.waitForTimeout(400); const tr = () => p.locator('.body-ocean').evaluate((e) => e.style.transform); const a = await tr(); await p.evaluate(() => scrollTo(0, 300)); await p.waitForTimeout(500); ok(a === await tr(), 'no debe moverse');
@@ -113,6 +124,19 @@ await Promise.all([
     for (const w of [320, 390, 768, 1024, 1440]) for (const u of ['/', '/publicaciones', '/2020/01/prueba-1.html', '/tabla-periodica', '/contacto', '/admin']) { await p.setViewportSize({ width: w, height: 800 }); await p.goto(URL_ + u); await p.waitForTimeout(250); const o = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok(o <= 0, `${u} a ${w}px desborda ${o}px`); }
   }),
 ]);
+// Al final, porque cambian el estado global.
+const { version } = await (await fetch(URL_ + '/data/settings.json')).json();
+await db.doc('settings/site').set({ version: version ?? null }, { merge: true });
+if (version) await test('Ahorro de cuota: sin cambios, una visita gasta una sola lectura', async (p) => {
+  const reads = []; p.on('request', (r) => { if (r.url().includes(':8080')) reads.push(r.url()); });
+  await p.goto(URL_ + '/publicaciones'); await p.waitForTimeout(1500); await p.click('text=Cargar más'); await p.waitForFunction(() => document.querySelectorAll('.card').length === 18);
+  await p.locator('.card h3 a').first().click(); await p.waitForSelector('.paper .rich'); await p.waitForTimeout(500);
+  ok(reads.filter((u) => !/Listen|channel/.test(u)).length === 1, `lecturas: ${reads.length}`);
+});
+await test('Sin Firestore: el sitio sigue legible con la copia estática', async (p) => {
+  await p.route('http://127.0.0.1:8080/**', (r) => r.fulfill({ status: 429, json: { error: { code: 429, status: 'RESOURCE_EXHAUSTED', message: 'quota' } } }));
+  await p.goto(URL_ + '/categoria/quimica'); await p.waitForSelector('.card'); await p.locator('.card h3 a').first().click(); await p.waitForSelector('.paper .rich');
+});
 await browser.close();
 for (const [g, n] of results) console.log(g ? '✓' : '✗', n);
 const bad = results.filter((r) => !r[0]).length; console.log(`\n${results.length - bad} de ${results.length} pruebas superadas`);

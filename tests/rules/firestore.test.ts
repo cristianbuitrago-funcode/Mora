@@ -26,6 +26,8 @@ beforeEach(async () => {
     await setDoc(doc(db, 'settings', 'site'), { commentsEnabled: true });
     await setDoc(doc(db, 'posts', 'pub'), post('published'));
     await setDoc(doc(db, 'posts', 'bor'), post('draft'));
+    await setDoc(doc(db, 'pages', 'noticias'), { title: 'N', html: '', status: 'published' });
+    await setDoc(doc(db, 'pages', 'oculta'), { title: 'N', html: '', status: 'draft' });
     await setDoc(doc(db, 'comments', 'viejo'), { postId: 'pub', name: 'Leo', text: 'hola', uid: 'otro', official: false, status: 'visible', createdAt: Timestamp.now() });
     await setDoc(doc(db, 'comments', 'oculto'), { postId: 'pub', name: 'Leo', text: 'hola', uid: 'otro', official: false, status: 'hidden', createdAt: Timestamp.now() });
   });
@@ -78,6 +80,11 @@ describe('comentarios', () => {
     const q = (s: string) => query(collection(guest(), 'comments'), where('postId', '==', 'pub'), where('status', '==', s), orderBy('createdAt', 'desc'), limit(20));
     expect((await assertSucceeds(getDocs(q('visible')))).size).toBe(2);
     await assertFails(getDocs(q('hidden')));
+  });
+  it('se puede comentar en páginas publicadas', async () => {
+    await assertSucceeds(comment(anon(), 'v1', { postId: 'pagina:noticias' }));
+    await assertFails(comment(anon('v2'), 'v2', { postId: 'pagina:oculta' }));
+    await assertFails(comment(anon('v2'), 'v2', { postId: 'pagina:' }));
   });
   it('valida longitudes, enlaces, campos y fecha', async () => {
     const bad = [{ name: 'A' }, { name: 'x'.repeat(41) }, { name: '    ' }, { name: 'https://spam.com' }, { text: '' }, { text: 'x'.repeat(1001) }, { text: 5 }, { text: 'http://a.co y HTTPS://b.co' }, { extra: 1 }, { status: 'hidden' }, { createdAt: Timestamp.fromMillis(0) }, { uid: 'otro' }, { official: true }, { postId: 'bor' }, { postId: 'noexiste' }];

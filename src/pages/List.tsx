@@ -14,15 +14,15 @@ export default function List() {
   const cat = categories.find((c) => c.id === category);
   const title = cat?.name ?? (label ? `Etiqueta: ${label}` : search ? `Resultados para «${search}»` : 'Publicaciones');
   const key = queryKey({ category, label, search });
-  const [items, setItems] = useState<PostSummary[] | null>(preloaded.posts?.key === key ? preloaded.posts.items : null);
+  const [items, setItems] = useState<PostSummary[] | null>(preloaded.lists?.[key] ?? null);
   const [next, setNext] = useState<unknown>(null), [err, setErr] = useState(false), [text, setText] = useState(search);
-  useScene(category === 'quimica' ? 'quimica' : category === 'astronomia' || category === 'noticias' ? 'astronomia' : 'lectura');
+  useScene(category === 'quimica' ? 'quimica' : category === 'astronomia' || category === 'fisica' ? 'astronomia' : 'lectura');
   useTitle(title, { noindex: Boolean(search || label || (category && !cat)) });
 
   useEffect(() => setText(search), [search]);
   useEffect(() => {
     let live = true;
-    if (preloaded.posts?.key !== key) setItems(null);
+    setItems(preloaded.lists?.[key] ?? null); setNext(null);
     setErr(false);
     listPosts({ category, label, search }, SIZE).then((r) => { if (live) { setItems(r.items); setNext(r.next); } }).catch(() => live && setErr(true));
     return () => { live = false; };

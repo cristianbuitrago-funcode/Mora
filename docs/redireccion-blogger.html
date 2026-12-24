@@ -1,0 +1,11 @@
+<!-- Pégalo en Blogger → Tema → Editar HTML, justo después de <head>, SOLO cuando el sitio nuevo ya esté publicado y revisado.
+     Cambia https://TU-DOMINIO por la dirección definitiva (sin barra final).
+     Guarda antes una copia del tema: así puedes volver atrás. -->
+<b:if cond='!data:view.isLayoutMode and !data:view.isPreview'>
+  <script>
+  //<![CDATA[
+  // Las rutas son idénticas: solo cambia el dominio. Se descarta ?m=1.
+  location.replace('https://TU-DOMINIO' + location.pathname + location.hash);
+  //]]>
+  </script>
+</b:if>

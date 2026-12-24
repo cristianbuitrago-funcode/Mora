@@ -13,22 +13,23 @@ function UtcClock() {
   return <p className="big-clock"><time dateTime={t.toISOString()}>{t.toISOString().slice(11, 19)}</time><span>UTC</span></p>;
 }
 
-const HOME = 12;
+const HOME = 7;
 export default function Home() {
   const s = useSettings();
-  const seed = preloaded.posts?.key === 'home' ? preloaded.posts.items : null;
-  const [posts, setPosts] = useState<PostSummary[] | null>(seed);
+  const [posts, setPosts] = useState<PostSummary[] | null>(preloaded.lists?.home ?? null);
+  const [worlds, setWorlds] = useState<Record<string, PostSummary[]>>(preloaded.lists ?? {});
   const [err, setErr] = useState(false);
   useTitle('', { description: s.description });
   useScrollScenes();
-  useEffect(() => { listPosts({}, HOME).then((r) => setPosts(r.items)).catch(() => setErr(true)); }, []);
+  useEffect(() => { listPosts({}, HOME).then((r) => setPosts(r.items)).catch(() => setErr(true));
+    for (const category of ['astronomia', 'quimica']) listPosts({ category }, 3).then((r) => setWorlds((w) => ({ ...w, [category]: r.items }))).catch(() => {});
+  }, []);
 
   const path = (id: string, fallback: string) => s.nav.find((n) => n.path.includes(id))?.path ?? fallback;
   const [lead, ...recent] = posts ?? [];
-  const of = (cat: string) => (posts ?? []).filter((p) => p.category === cat).slice(0, 3);
 
   const world = (scene: string, cat: string, title: string, extra?: React.ReactNode) => {
-    const list = of(cat);
+    const list = worlds[cat] ?? [];
     return (
       <section className="world" data-scene={scene}>
         <div className="world-in">
@@ -44,8 +45,8 @@ export default function Home() {
     <main id="contenido">
       <section className="hero" data-scene="espacio">
         <h1>{s.siteName}</h1>
-        {(s.description || s.tagline) && <p className="lede">{s.description || s.tagline}</p>}
-        <p className="actions"><Link className="btn" to="/publicaciones">Leer publicaciones</Link><Link className="btn ghost" to={path('convertidor', '/categoria/noticias')}>Noticias astronómicas</Link></p>
+        {(s.tagline || s.description) && <p className="lede">{s.tagline || s.description}</p>}
+        <p className="actions"><Link className="btn" to="/publicaciones">Leer publicaciones</Link><Link className="btn ghost" to={path('convertidor', '/p/convertidor-cientifico.html')}>Noticias astronómicas</Link></p>
       </section>
 
       <section className="sheet" aria-labelledby="h-rec">
@@ -59,7 +60,7 @@ export default function Home() {
         </div>
       </section>
 
-      {world('astronomia', 'astronomia', 'Astronomía', <Link className="btn ghost" to={path('convertidor', '/categoria/noticias')}>Noticias astronómicas</Link>)}
+      {world('astronomia', 'astronomia', 'Astronomía', <Link className="btn ghost" to={path('convertidor', '/p/convertidor-cientifico.html')}>Noticias astronómicas</Link>)}
       {world('quimica', 'quimica', 'Química', <Link className="btn ghost" to="/tabla-periodica">Tabla periódica</Link>)}
 
       <section className="world" data-scene="tiempo">
@@ -73,6 +74,7 @@ export default function Home() {
 
       <section className="world last" data-scene="horizonte">
         <div className="world-in"><h2>Comunidad</h2>
+          {s.description && <p>{s.description}</p>}
           <p>Cada publicación tiene su propia conversación en tiempo real. Escribe tu nombre y comenta, sin crear una cuenta.</p>
           <Socials labels />
           <p className="actions">{lead && <Link className="btn" to={`${lead.path}#comentarios`}>Comentar la más reciente</Link>}<Link className="btn ghost" to={path('apoyanos', '/p/apoyanos.html')}>Apóyanos</Link></p></div>

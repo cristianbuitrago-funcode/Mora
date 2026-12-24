@@ -18,7 +18,8 @@ export const Icon = ({ name }: { name: string }) => (
 
 export const Loading = ({ label = 'Cargando…' }) => <p className="loading" role="status"><span className="orbit" aria-hidden="true" />{label}</p>;
 
-export const fmtDate = (t: number) => new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', year: 'numeric' }).format(t);
+/** Hora de Bogotá, la del proyecto: la fecha es la misma para cualquier visitante. */
+export const fmtDate = (t: number) => new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Bogota' }).format(t);
 
 export function useTitle(title: string, opts: { description?: string; noindex?: boolean } = {}) {
   const { siteName } = useSettings();
@@ -37,7 +38,7 @@ export function useTitle(title: string, opts: { description?: string; noindex?: 
   }, [title, siteName, description, noindex]);
 }
 
-const mediaId = (src: string) => src.match(/^\/media\/([\w-]+)\.\w+$/)?.[1];
+const mediaId = (src: string) => src.match(/^\/media\/([A-Za-z0-9]{20})\.\w+$/)?.[1];
 /** Las imágenes se sirven como archivo estático; las recién subidas salen de Firestore hasta la siguiente exportación. */
 export function Img({ src, alt = '', eager, className }: { src: string; alt?: string; eager?: boolean; className?: string }) {
   const [url, setUrl] = useState(src);
@@ -50,12 +51,15 @@ export const swapBrokenMedia = (img: HTMLImageElement) => {
   if (id) mediaUrl(id).then((u) => { if (u) img.src = u; });
 };
 
+/** Miniatura de 640 px generada en la migración, si existe. */
+const thumb = (src: string) => src.replace(/^(\/media\/blogger-[0-9a-f]+)\.\w+$/, '$1-640.webp');
+
 export function PostCard({ post, lead }: { post: PostSummary; lead?: boolean }) {
   const { categories } = useSettings();
   const cat = categories.find((c) => c.id === post.category)?.name;
   return (
     <article className={lead ? 'card card-lead' : 'card'}>
-      {post.cover ? <div className="card-img"><Img src={post.cover} eager={lead} /></div> : <div className="card-img card-noimg" aria-hidden="true"><img src="/favicon.svg" alt="" /></div>}
+      {post.cover ? <div className="card-img"><Img src={lead ? post.cover : thumb(post.cover)} eager={lead} /></div> : <div className="card-img card-noimg" aria-hidden="true"><img src="/favicon.svg" alt="" /></div>}
       <div className="card-body">
         <p className="meta">{cat && <span>{cat}</span>}<time dateTime={new Date(post.publishedAt).toISOString()}>{fmtDate(post.publishedAt)}</time></p>
         <h3><Link to={post.path}>{post.title}</Link></h3>

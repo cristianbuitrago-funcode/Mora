@@ -1,0 +1,38 @@
+# Vuelve a generar el HTML para buscadores y redes con lo último publicado en el panel.
+# El contenido nuevo es visible al instante aunque esto no se ejecute.
+name: Publicar sitio
+on:
+  push: { branches: [main] }
+  schedule: [{ cron: '23 */6 * * *' }]
+  workflow_dispatch:
+concurrency: { group: publicar, cancel-in-progress: false }
+permissions: { contents: read }
+jobs:
+  publicar:
+    if: vars.VITE_FIREBASE_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+      VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+      VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+      VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+      VITE_RECAPTCHA_SITE_KEY: ${{ vars.VITE_RECAPTCHA_SITE_KEY }}
+      VITE_NASA_API_KEY: ${{ vars.VITE_NASA_API_KEY }}
+      VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - id: cambios
+        name: ¿Hay contenido nuevo?
+        run: node scripts/has-changes.mjs >> "$GITHUB_OUTPUT"
+      - if: github.event_name != 'schedule' || steps.cambios.outputs.nuevo == 'si'
+        run: npm ci && npm run test:unit && npm run build
+      - if: github.event_name != 'schedule' || steps.cambios.outputs.nuevo == 'si'
+        name: Desplegar en Firebase Hosting
+        env: { SA: '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' }
+        run: |
+          umask 077; printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" npx firebase deploy --only hosting --project "$VITE_FIREBASE_PROJECT_ID" --non-interactive
+          rm -f "$RUNNER_TEMP/sa.json"

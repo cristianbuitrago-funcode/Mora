@@ -69,8 +69,11 @@ service cloud.firestore {
       function rateRecorded() {
         return getAfter(/databases/$(database)/documents/rateLimits/$(request.auth.uid)).data.lastCommentId == id;
       }
+      // postId es el id de una publicación o "pagina:ID".
       function open(postId) {
-        return get(/databases/$(database)/documents/posts/$(postId)).data.status == 'published'
+        return (postId.matches('pagina:.+')
+            ? get(/databases/$(database)/documents/pages/$(postId.split(':')[1])).data.status
+            : get(/databases/$(database)/documents/posts/$(postId)).data.status) == 'published'
           && get(/databases/$(database)/documents/settings/site).data.commentsEnabled == true;
       }
       allow read: if resource.data.status == 'visible' || isAdmin();

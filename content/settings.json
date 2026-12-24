@@ -1,32 +1,122 @@
 {
   "siteName": "Astroquímica Web",
-  "tagline": "",
-  "description": "",
+  "tagline": "¡Juntos por la ciencia!",
+  "description": "Proyecto independiente de divulgación científica.",
   "commentsEnabled": true,
   "email": "",
   "socials": [
-    { "label": "X", "url": "https://x.com/QuimicaAstro" },
-    { "label": "Facebook", "url": "https://www.facebook.com/QuimicaAstro" },
-    { "label": "Instagram", "url": "https://www.instagram.com/grupo_astro_quimica/" },
-    { "label": "YouTube", "url": "https://www.youtube.com/@astro-quimica" }
+    {
+      "label": "X",
+      "url": "https://x.com/QuimicaAstro"
+    },
+    {
+      "label": "Facebook",
+      "url": "https://www.facebook.com/QuimicaAstro"
+    },
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/grupo_astro_quimica/"
+    },
+    {
+      "label": "YouTube",
+      "url": "https://www.youtube.com/@astro-quimica"
+    }
   ],
   "categories": [
-    { "id": "noticias", "name": "Noticias" },
-    { "id": "astronomia", "name": "Astronomía" },
-    { "id": "quimica", "name": "Química" }
+    {
+      "id": "astronomia",
+      "name": "Astronomía"
+    },
+    {
+      "id": "quimica",
+      "name": "Química"
+    },
+    {
+      "id": "fisica",
+      "name": "Física"
+    },
+    {
+      "id": "biologia",
+      "name": "Biología y salud"
+    },
+    {
+      "id": "tierra",
+      "name": "Tierra y ambiente"
+    },
+    {
+      "id": "ciencia",
+      "name": "Ciencia y sociedad"
+    },
+    {
+      "id": "proyecto",
+      "name": "Proyecto Astro-Química"
+    }
   ],
   "nav": [
-    { "label": "Noticias astronómicas", "path": "/p/convertidor-cientifico.html", "main": true },
-    { "label": "Astronomía", "path": "/categoria/astronomia", "main": true },
-    { "label": "Química", "path": "/categoria/quimica", "main": true },
-    { "label": "Tabla periódica", "path": "/tabla-periodica", "main": true },
-    { "label": "Tiempo atómico mundial", "path": "/p/reloj-mundial_23.html", "main": true },
-    { "label": "Publicaciones", "path": "/publicaciones", "main": true },
-    { "label": "Calendario navideño", "path": "/p/adviento-cientifico.html" },
-    { "label": "Cuestionario de fin de año", "path": "/p/cuestionario-fin-de-ano.html" },
-    { "label": "Acerca de nosotros", "path": "/acerca" },
-    { "label": "Contacto", "path": "/contacto" },
-    { "label": "Apóyanos", "path": "/p/apoyanos.html" }
+    {
+      "label": "Noticias astronómicas",
+      "path": "/p/convertidor-cientifico.html",
+      "main": true
+    },
+    {
+      "label": "Astronomía",
+      "path": "/categoria/astronomia",
+      "main": true
+    },
+    {
+      "label": "Química",
+      "path": "/categoria/quimica",
+      "main": true
+    },
+    {
+      "label": "Tabla periódica",
+      "path": "/tabla-periodica",
+      "main": true
+    },
+    {
+      "label": "Tiempo atómico mundial",
+      "path": "/p/reloj-mundial_23.html",
+      "main": true
+    },
+    {
+      "label": "Publicaciones",
+      "path": "/publicaciones",
+      "main": true
+    },
+    {
+      "label": "Imagen astronómica del día",
+      "path": "/p/imagen-astronomica-del-dia.html"
+    },
+    {
+      "label": "Calendario navideño",
+      "path": "/p/adviento-cientifico.html"
+    },
+    {
+      "label": "Cuestionario de fin de año",
+      "path": "/p/cuestionario-fin-de-ano.html"
+    },
+    {
+      "label": "Acerca de nosotros",
+      "path": "/p/acerca-de-nosotros.html"
+    },
+    {
+      "label": "Contacto",
+      "path": "/contacto"
+    },
+    {
+      "label": "Apóyanos",
+      "path": "/p/apoyanos.html"
+    }
   ],
-  "banners": []
+  "banners": [
+    {
+      "image": "/media/blogger-9ebbc97353bae7.webp",
+      "alt": "Convocatoria de autores Astro-Química",
+      "link": "/2026/10/convocatoria-001-2026-astro-quimica.html"
+    },
+    {
+      "image": "/media/blogger-66c10e0707e671.webp",
+      "alt": "Felices fiestas con ciencia y estrellas"
+    }
+  ]
 }

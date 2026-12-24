@@ -41,6 +41,9 @@ export async function adminGet<T extends Post | Page>(col: 'posts' | 'pages', id
   return s.exists() ? ((col === 'posts' ? toPost : toPage)(s.id, s.data()) as T) : null;
 }
 
+/** Marca que el contenido cambió: los visitantes dejan de usar la copia estática hasta el siguiente despliegue. */
+async function bump() { const { db, fs } = await full(); await fs.setDoc(fs.doc(db, 'settings', 'site'), { version: Date.now() }, { merge: true }); forget(); }
+
 const strip = (html: string) => new DOMParser().parseFromString(html.replace(/<\/(p|div|h\d|li)>|<br\s*\/?>/g, '$& '), 'text/html').body.textContent ?? '';
 const firstImage = (html: string) => new DOMParser().parseFromString(html, 'text/html').querySelector('img')?.getAttribute('src') ?? '';
 const TOO_BIG = 800_000;
@@ -62,7 +65,7 @@ export async function savePost(p: PostDraft): Promise<string> {
     path: postPath(id), title: p.title.trim(), html: p.html, excerpt: p.excerpt.trim() || excerptOf(strip(p.html)), cover: p.cover || firstImage(p.html), author: p.author.trim(),
     category: p.category, labels, tokens: searchTokens(p.title, labels), status: p.status, publishedAt: fs.Timestamp.fromMillis(p.publishedAt), updatedAt: fs.serverTimestamp(),
   });
-  forget();
+  await bump();
   return id;
 }
 async function wipe(col: string, field: string, value: string) {
@@ -73,7 +76,7 @@ async function wipe(col: string, field: string, value: string) {
     const b = fs.writeBatch(db); s.docs.forEach((d) => b.delete(d.ref)); await b.commit();
   }
 }
-export async function deletePost(id: string) { const { db, fs } = await full(); await fs.deleteDoc(fs.doc(db, 'posts', id)); await wipe('comments', 'postId', id); forget(); }
+export async function deletePost(id: string) { const { db, fs } = await full(); await fs.deleteDoc(fs.doc(db, 'posts', id)); await wipe('comments', 'postId', id); await bump(); }
 
 export async function adminPages(): Promise<Page[]> {
   const { db, fs } = await full();
@@ -86,14 +89,14 @@ export async function savePage(p: Omit<Page, 'id' | 'path' | 'updatedAt'> & { id
   let id = p.id;
   if (!id) { const base = slugify(p.title); id = base; for (let n = 2; (await fs.getDoc(fs.doc(db, 'pages', id))).exists(); n++) id = `${base}-${n}`; }
   await fs.setDoc(fs.doc(db, 'pages', id), { path: pagePath(id), title: p.title.trim(), html: p.html, kind: p.kind, status: p.status, updatedAt: fs.serverTimestamp() });
-  forget();
+  await bump();
   return id;
 }
-export async function deletePage(id: string) { const { db, fs } = await full(); await fs.deleteDoc(fs.doc(db, 'pages', id)); forget(); }
+export async function deletePage(id: string) { const { db, fs } = await full(); await fs.deleteDoc(fs.doc(db, 'pages', id)); await bump(); }
 
 export async function saveSettings(s: Settings) {
   const { db, fs } = await full();
-  await fs.setDoc(fs.doc(db, 'settings', 'site'), JSON.parse(JSON.stringify(s)));
+  await fs.setDoc(fs.doc(db, 'settings', 'site'), { ...JSON.parse(JSON.stringify(s)), version: Date.now() });
   forget();
 }
 
@@ -106,7 +109,7 @@ export async function renameLabel(from: string, to: string): Promise<number> {
     const labels = [...new Set((d.data().labels as string[]).map((l) => (l === from ? to.trim() : l)).filter(Boolean))];
     b.update(d.ref, { labels, tokens: searchTokens(d.data().title, labels), updatedAt: fs.serverTimestamp() });
   });
-  await b.commit(); forget();
+  await b.commit(); await bump();
   return s.size;
 }
 

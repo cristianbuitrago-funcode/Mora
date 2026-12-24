@@ -5,15 +5,24 @@ import { swapBrokenMedia } from './ui';
 
 const EMBEDS = /^https:\/\/((www\.)?(youtube(-nocookie)?\.com|player\.vimeo\.com|google\.com\/maps)|(www\.)?blogger\.com\/video|drive\.google\.com|docs\.google\.com|open\.spotify\.com|phet\.colorado\.edu|archive\.org)\//;
 DOMPurify.addHook('uponSanitizeElement', (node, data) => {
+  // Copia LaTeX oculta que acompaña a las fórmulas MathML: sin esto se vería dos veces.
+  if (data.tagName === 'annotation') { (node as Element).remove(); return; }
   if (data.tagName === 'iframe' && !EMBEDS.test((node as Element).getAttribute('src') || '')) (node as Element).remove();
 });
 DOMPurify.addHook('afterSanitizeAttributes', (el) => {
+  // Blogger arrastra tipografías, colores y fondos en línea que rompen la lectura; se conserva solo la maquetación.
+  const st = (el as HTMLElement).style;
+  if (st?.length) { for (const p of [...st]) if (!KEEP.test(p)) st.removeProperty(p); if (!st.length) el.removeAttribute('style'); }
+  // Blogger fija miniaturas de 320 px aunque el original sea mayor.
+  const real = Number(el.getAttribute('data-original-width'));
+  if (el.tagName === 'IMG' && real) { el.setAttribute('width', String(Math.min(real, 720))); el.removeAttribute('height'); }
   if (el.tagName === 'A' && el.getAttribute('target')) el.setAttribute('rel', 'noopener noreferrer');
   if (el.tagName === 'IMG') { el.setAttribute('loading', 'lazy'); el.setAttribute('decoding', 'async'); if (!el.hasAttribute('alt')) el.setAttribute('alt', ''); }
   if (el.tagName === 'IFRAME') el.setAttribute('loading', 'lazy');
 });
+const KEEP = /^(text-align|vertical-align|width|max-width|float|clear|list-style)/;
 export const clean = (html: string) => DOMPurify.sanitize(html, {
-  ADD_TAGS: ['iframe'], ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'target'], FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select'],
+  ADD_TAGS: ['iframe', 'semantics', 'annotation'], ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'target'], FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select'],
 });
 
 export function RichText({ html }: { html: string }) {

@@ -6,14 +6,13 @@ import type { Page, Post, PostQuery, PostSummary, Settings } from './types';
 /* Orden de lectura: datos incrustados en la página → Firestore → copia estática /data.
    La copia estática mantiene el sitio legible sin Firebase o con la cuota agotada. */
 
-interface Preload { settings?: Settings; post?: Post; page?: Page; posts?: { key: string; items: PostSummary[]; more: boolean } }
+interface Preload { settings?: Settings; post?: Post; page?: Page; lists?: Record<string, PostSummary[]> }
 const preload: Preload = (() => {
   try { return JSON.parse(document.getElementById('preload')?.textContent || '{}'); } catch { return {}; }
 })();
 export const preloaded = preload;
 
 const cache = new Map<string, unknown>();
-export const forget = () => cache.clear();
 
 const ms = (v: unknown) => (v && typeof (v as { toMillis?: unknown }).toMillis === 'function' ? (v as { toMillis(): number }).toMillis() : Number(v) || 0);
 export const toPost = (id: string, d: DocumentData): Post => ({
@@ -34,11 +33,20 @@ async function snapshot<T>(file: string): Promise<T | null> {
   return cache.get(key) as T | null;
 }
 
+/** ¿La copia estática desplegada está al día? Cuesta una lectura por visita (la de los ajustes). */
+let current: Promise<boolean> | undefined;
+const snapshotIsCurrent = () => (current ??= (async () => {
+  const [live, still] = await Promise.all([getSettings(), preload.settings ?? snapshot<Settings>('settings')]);
+  return Boolean(live?.version && live.version === still?.version);
+})().catch(() => false));
+
+export const forget = () => { cache.clear(); current = Promise.resolve(false); };
+
 async function readDoc<T>(col: string, id: string, map: (id: string, d: DocumentData) => T, file: string): Promise<T | null> {
   const key = `${col}/${id}`;
   if (cache.has(key)) return cache.get(key) as T | null;
   let value: T | null;
-  if (firebaseReady) {
+  if (firebaseReady && !(col !== 'settings' && await snapshotIsCurrent())) {
     try {
       const { db, fs } = await lite();
       const s = await fs.getDoc(fs.doc(db, col, id));
@@ -70,7 +78,7 @@ export async function listPosts(q: PostQuery, size: number, cursor: unknown = nu
   const ws = words(q.search);
   if (q.search?.trim() && !ws.length) return { items: [], next: null };
   let out: PostList | null = null;
-  if (firebaseReady && typeof cursor !== 'number') {
+  if (firebaseReady && (cursor ? typeof cursor !== 'number' : !(await snapshotIsCurrent()))) {
     try {
       const { db, fs } = await lite();
       const c: QueryConstraint[] = [fs.where('status', '==', 'published')];

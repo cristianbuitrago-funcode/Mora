@@ -35,19 +35,19 @@ ${extra}${ld ? `<script type="application/ld+json">${raw(ld)}</script>` : ''}`;
   writeFileSync(file, html);
 }
 const list = (ps) => `<ul>${ps.map((p) => `<li><a href="${esc(p.path)}">${esc(p.title)}</a></li>`).join('')}</ul>`;
-const date = (t) => new Intl.DateTimeFormat('es', { dateStyle: 'long', timeZone: 'UTC' }).format(t);
+const date = (t) => new Intl.DateTimeFormat('es', { dateStyle: 'long', timeZone: 'America/Bogota' }).format(t);
 const urls = [];
 const add = (path, mod) => urls.push(`<url><loc>${esc(SITE + encodeURI(path))}</loc>${mod ? `<lastmod>${new Date(mod).toISOString()}</lastmod>` : ''}</url>`);
 
 const org = { '@type': 'Organization', name: s.siteName, url: SITE, sameAs: s.socials.map((x) => x.url) };
 const newest = Math.max(0, ...c.posts.map((p) => p.updatedAt || p.publishedAt));
-write('/', { description: s.description, ld: { '@context': 'https://schema.org', '@graph': [org, { '@type': 'WebSite', name: s.siteName, url: SITE, inLanguage: 'es', potentialAction: { '@type': 'SearchAction', target: `${SITE}/publicaciones?q={q}`, 'query-input': 'required name=q' } }] },
-  preload: { posts: { key: 'home', items: c.posts.slice(0, 12).map(summary), more: false } }, extra: '<link rel="preload" as="image" href="/cosmos/planeta-oceanico.webp">\n',
-  body: `<section class="hero"><h1>${esc(s.siteName)}</h1><p class="lede">${esc(s.description || s.tagline)}</p></section>${list(c.posts.slice(0, 12))}` });
+write('/', { description: [s.siteName + '.', s.tagline, s.description].filter(Boolean).join(' '), ld: { '@context': 'https://schema.org', '@graph': [org, { '@type': 'WebSite', name: s.siteName, url: SITE, inLanguage: 'es', potentialAction: { '@type': 'SearchAction', target: `${SITE}/publicaciones?q={q}`, 'query-input': 'required name=q' } }] },
+  preload: { lists: { home: c.posts.slice(0, 7).map(summary), ...Object.fromEntries(['astronomia', 'quimica'].map((k) => [k, c.posts.filter((p) => p.category === k).slice(0, 3).map(summary)])) } }, extra: '<link rel="preload" as="image" href="/cosmos/planeta-oceanico.webp">\n',
+  body: `<section class="hero"><h1>${esc(s.siteName)}</h1><p class="lede">${esc(s.tagline || s.description)}</p></section>${list(c.posts.slice(0, 12))}` });
 add('/', newest);
 
 const key = (q) => JSON.stringify([q.category || '', q.label || '', plain(q.search || '').trim()]);
-const listing = (path, title, q, ps) => { write(path, { title, description: ps.length ? `${title} en ${s.siteName}: ${ps.slice(0, 3).map((p) => p.title).join('; ')}.` : `${title} en ${s.siteName}.`, preload: { posts: { key: key(q), items: ps.slice(0, 9).map(summary), more: ps.length > 9 } }, body: `<header class="page-head"><h1>${esc(title)}</h1></header>${list(ps)}`, noindex: !ps.length }); if (ps.length) add(path, ps[0].publishedAt); };
+const listing = (path, title, q, ps) => { write(path, { title, description: ps.length ? `${title} en ${s.siteName}: ${ps.slice(0, 3).map((p) => p.title).join('; ')}.` : `${title} en ${s.siteName}.`, preload: { lists: { [key(q)]: ps.slice(0, 9).map(summary) } }, body: `<header class="page-head"><h1>${esc(title)}</h1></header>${list(ps)}`, noindex: !ps.length }); if (ps.length) add(path, ps[0].publishedAt); };
 listing('/publicaciones', 'Publicaciones', {}, c.posts);
 for (const k of s.categories) listing('/categoria/' + k.id, k.name, { category: k.id }, c.posts.filter((p) => p.category === k.id));
 
@@ -66,7 +66,7 @@ for (const p of c.pages) {
   write(p.path, { title: p.title, description: text || `${p.title} en ${s.siteName}.`, preload: { page: p }, body: `<header class="page-head"><h1>${esc(p.title)}</h1></header>${p.kind === 'interactive' ? '' : `<div class="paper page-paper"><div class="rich">${clean(p.html)}</div></div>`}` });
   add(p.path, p.updatedAt);
 }
-for (const [path, title, d] of [['/tabla-periodica', 'Tabla periódica', 'Tabla periódica interactiva con los 118 elementos: masa atómica, configuración electrónica, electronegatividad y puntos de fusión y ebullición.'], ['/acerca', 'Acerca de nosotros', s.description], ['/contacto', 'Contacto', `Canales de contacto de ${s.siteName}.`], ['/privacidad', 'Privacidad', 'Qué datos se guardan al comentar y al navegar.']]) { write(path, { title, description: d, body: `<header class="page-head"><h1>${title}</h1></header>` }); add(path); }
+for (const [path, title, d] of [['/tabla-periodica', 'Tabla periódica', 'Tabla periódica interactiva con los 118 elementos: masa atómica, configuración electrónica, electronegatividad y puntos de fusión y ebullición.'], ['/contacto', 'Contacto', `Canales de contacto de ${s.siteName}.`], ['/privacidad', 'Privacidad', 'Qué datos se guardan al comentar y al navegar.']]) { write(path, { title, description: d, body: `<header class="page-head"><h1>${title}</h1></header>` }); add(path); }
 
 write('/404.html', { title: 'Página no encontrada', noindex: true, body: '<header class="page-head"><h1>Esta página no existe</h1><p><a href="/">Ir al inicio</a></p></header>' });
 write('/app.html', { noindex: false, body: '<p class="loading">Cargando…</p>' });

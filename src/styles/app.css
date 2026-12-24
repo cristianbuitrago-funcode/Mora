@@ -39,7 +39,7 @@ button { cursor: pointer; }
 /* ---------- Cabecera ---------- */
 .skip { position: absolute; left: -999px; } .skip:focus { left: 1rem; top: 1rem; background: var(--paper); color: var(--ink); padding: .6rem 1rem; z-index: 9; }
 .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: .4rem; padding: .7rem var(--gutter); transition: background .3s; }
-.top.solid { background: rgb(5 11 31 / .93); border-bottom: 1px solid var(--line); }
+.top.solid { background: var(--void); border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: .65rem; text-decoration: none; font-weight: 680; font-stretch: 112%; margin-right: auto; white-space: nowrap; min-height: 44px; }
 .top-nav { display: none; gap: .1rem; }
 .top-nav a { text-decoration: none; padding: .55rem .7rem; font-size: .93rem; color: var(--mist); border-radius: 6px; }
@@ -178,3 +178,12 @@ button { cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 [data-motion=still] *, [data-motion=still] { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+
+/* ---------- Contenido heredado y fuentes externas ---------- */
+.rich .separator, .rich .tr-caption-container { margin-bottom: 1.2em; } .rich .separator a, .rich .tr-caption-container a { margin: 0 !important; }
+.rich .tr-caption-container { border: 0; margin-inline: auto; } .rich .tr-caption { padding-top: .5rem; }
+.rich math { font-size: 1.12em; } .rich math[display=block], .rich .katex-display { overflow-x: auto; }
+.rich iframe[src*="docs.google.com/forms"] { height: 1200px !important; aspect-ratio: auto; }
+.rich .boton-paypal { display: inline-flex; padding: .75rem 1.3rem; border-radius: 7px; background: var(--teal); color: #fff; font: 620 1rem var(--ui); text-decoration: none; }
+.news { margin-top: 1.6rem; }
+.apod img, .apod iframe { width: 100%; border-radius: 8px; display: block; border: 0; } .apod iframe { aspect-ratio: 16/9; } .apod h2 { margin: 1.4rem 0 .4rem; } .apod .rich { margin: 1rem 0; }

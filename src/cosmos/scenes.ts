@@ -13,7 +13,7 @@ const wide: Record<SceneName, SceneDef> = {
   quimica: { sky: ['#03101d', '#062c3c'], nebula: [0.25, 0, 1], stars: 0.45, ocean: b(1.3, 1.1, 0.4, 0), gas: b(1.2, -0.2, 0.3, 0), moon: b(1.2, 0.2, 0.05, 0), molecules: 1, sky_lines: 0, orbits: 0 },
   tiempo: { sky: ['#030818', '#0a2145'], nebula: [0.5, 0.5, 0], stars: 0.8, ocean: b(1.2, 1.2, 0.5, 0), gas: b(1.3, -0.3, 0.3, 0), moon: b(0.86, 0.36, 0.46), molecules: 0, sky_lines: 0, orbits: 1 },
   lectura: { sky: ['#050d22', '#0a1b3a'], nebula: [0.35, 0.15, 0], stars: 0.55, ocean: b(1.02, 0.1, 0.34, 0.85), gas: b(1.3, -0.3, 0.3, 0), moon: b(-0.1, 0.3, 0.1, 0), molecules: 0, sky_lines: 0, orbits: 0 },
-  horizonte: { sky: ['#030818', '#082448'], nebula: [0.6, 0.2, 0.2], stars: 1, ocean: b(0.5, 1.3, 1.9), gas: b(1.2, -0.2, 0.2, 0), moon: b(0.86, 0.2, 0.1), molecules: 0, sky_lines: 0, orbits: 0 },
+  horizonte: { sky: ['#030818', '#082448'], nebula: [0.6, 0.2, 0.2], stars: 1, ocean: b(0.74, 1.5, 1.9), gas: b(1.2, -0.2, 0.2, 0), moon: b(0.86, 0.26, 0.1), molecules: 0, sky_lines: 0, orbits: 0 },
 };
 /** En vertical los astros suben a la esquina para no quedar detrás del texto. */
 const tall: Partial<Record<SceneName, Partial<SceneDef>>> = {

@@ -6,6 +6,7 @@ import { Interactive, RichText } from '../components/RichText';
 import { fmtDate, Icon, Img, Loading, useTitle } from '../components/ui';
 import { firebaseReady } from '../data/firebase';
 import * as api from '../data/admin';
+import { pagePath, postPath, slugify } from '../data/text.js';
 import type { Comment, Page, Post, Settings } from '../data/types';
 import { Editor } from './Editor';
 
@@ -114,7 +115,7 @@ function PostForm() {
     <div className="adm-head"><h1>{p.id ? 'Editar entrada' : 'Nueva entrada'}</h1><button type="button" className="btn ghost" onClick={() => setPreview(!preview)}>{preview ? 'Seguir editando' : 'Vista previa'}</button></div>
     {preview ? <article className="paper"><h1>{p.title}</h1><RichText html={p.html} /></article> : <>
       <label>Título<input value={p.title} maxLength={300} onChange={(e) => set({ title: e.target.value })} /></label>
-      <div className="field"><span>Contenido</span><Editor initial={p.html} onChange={(html) => set({ html })} /></div>
+      {/<script/i.test(p.html) ? <label>Código HTML (esta entrada es interactiva)<textarea className="code" rows={18} spellCheck={false} value={p.html} onChange={(e) => set({ html: e.target.value })} /></label> : <div className="field"><span>Contenido</span><Editor initial={p.html} onChange={(html) => set({ html })} /></div>}
       <div className="cols"><label>Categoría<select value={p.category} onChange={(e) => set({ category: e.target.value })}><option value="">Sin categoría</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
         <label>Etiquetas, separadas por comas<input value={labels} onChange={(e) => { setLabels(e.target.value); setDirty(true); }} /></label>
         <label>Autor<input value={p.author} maxLength={120} onChange={(e) => set({ author: e.target.value })} /></label>
@@ -123,7 +124,7 @@ function PostForm() {
       <div className="field"><span>Imagen destacada (si no eliges, se usa la primera del texto)</span>{p.cover && <Img className="cover-prev" src={p.cover} />}
         <div className="inline"><label className="btn ghost filebtn">Elegir imagen<input type="file" accept="image/*" onChange={(e) => cover(e.target.files?.[0])} /></label>{p.cover && <button type="button" className="linkish" onClick={() => set({ cover: '' })}>Quitar</button>}</div></div>
     </>}
-    <SaveBar dirty={dirty} busy={busy} msg={msg} published={p.status === 'published'} onSave={save} onDelete={p.id ? del : undefined} view={p.id && '/' + p.id.replace(/^(\d{4})-(\d{2})-/, '$1/$2/') + '.html'} />
+    <SaveBar dirty={dirty} busy={busy} msg={msg} published={p.status === 'published'} onSave={save} onDelete={p.id ? del : undefined} view={p.id && postPath(p.id)} />
   </form>;
 }
 
@@ -155,9 +156,9 @@ function PageForm() {
     <div className="adm-head"><h1>{p.id ? 'Editar página' : 'Nueva página'}</h1><button type="button" className="btn ghost" onClick={() => setPreview(!preview)}>{preview ? 'Seguir editando' : 'Vista previa'}</button></div>
     {preview ? <article className="paper"><h1>{p.title}</h1>{p.kind === 'interactive' ? <Interactive html={p.html} title={p.title} /> : <RichText html={p.html} />}</article> : <>
       <label>Título<input value={p.title} maxLength={300} onChange={(e) => set({ title: e.target.value })} /></label>
-      <label>Tipo<select value={p.kind} onChange={(e) => set({ kind: e.target.value as Page['kind'] })}><option value="article">Texto e imágenes</option><option value="interactive">Interactiva (código HTML con scripts)</option><option value="clock">Reloj mundial</option></select></label>
+      <label>Tipo<select value={p.kind} onChange={(e) => set({ kind: e.target.value as Page['kind'] })}><option value="article">Texto e imágenes</option><option value="interactive">Interactiva (código HTML con scripts)</option><option value="clock">Reloj mundial</option><option value="news">Noticias espaciales externas</option><option value="apod">Imagen del día de la NASA</option></select></label>
       {p.kind === 'interactive' ? <label>Código HTML<textarea className="code" rows={20} spellCheck={false} value={p.html} onChange={(e) => set({ html: e.target.value })} /></label> : <div className="field"><span>Contenido</span><Editor key={p.kind} initial={p.html} onChange={(html) => set({ html })} /></div>}</>}
-    <SaveBar dirty={dirty} busy={busy} msg={msg} published={p.status === 'published'} onSave={save} onDelete={p.id ? del : undefined} view={p.id && `/p/${p.id}.html`} />
+    <SaveBar dirty={dirty} busy={busy} msg={msg} published={p.status === 'published'} onSave={save} onDelete={p.id ? del : undefined} view={p.id && pagePath(p.id)} />
   </form>;
 }
 
@@ -167,7 +168,7 @@ function CommentTable() {
   const run = (f: () => Promise<unknown>) => { setErr(''); f().catch((e) => setErr(say(e))); };
   return <><div className="adm-head"><h1>Comentarios</h1></div>{err && <p className="error">{err}</p>}{!items && !err && <Loading />}{items?.length === 0 && <p className="hint">Aún no hay comentarios.</p>}
     <ul className="rows com">{items?.map((c) => <li key={c.id} className={c.status === 'hidden' ? 'hid' : ''}><p><b>{c.name}</b> · {fmtDate(c.createdAt)}{c.status === 'hidden' && ' · Oculto'}</p><p className="said">{c.text}</p>
-      <div className="inline"><Link className="linkish" to={'/' + c.postId.replace(/^(\d{4})-(\d{2})-/, '$1/$2/') + '.html#comentarios'}>Ver entrada</Link>
+      <div className="inline"><Link className="linkish" to={(c.postId.startsWith('pagina:') ? pagePath(c.postId.slice(7)) : postPath(c.postId)) + '#comentarios'}>Ver contexto</Link>
         <button className="linkish" onClick={() => run(() => api.setCommentStatus(c.id, c.status === 'hidden' ? 'visible' : 'hidden'))}>{c.status === 'hidden' ? 'Mostrar' : 'Ocultar'}</button>
         <button className="linkish danger" onClick={() => confirm('¿Eliminar este comentario? No se puede deshacer.') && run(() => api.deleteComment(c.id))}>Eliminar</button>
         {c.uid && !c.official && <button className="linkish danger" onClick={() => confirm(`¿Bloquear a quien escribió como «${c.name}»? No podrá volver a comentar desde ese navegador y se ocultarán sus comentarios.`) && run(() => api.banAuthor(c.uid))}>Bloquear</button>}</div></li>)}</ul>
@@ -187,7 +188,7 @@ function SettingsForm() {
   const set = (x: Partial<Settings>) => { setS((o) => ({ ...o, ...x })); setDirty(true); setMsg(''); };
   const save = async () => {
     try {
-      const clean = { ...s, categories: s.categories.filter((c) => c.name.trim()).map((c) => ({ ...c, id: c.id || c.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') })), nav: s.nav.filter((n) => n.label.trim() && n.path.startsWith('/')), socials: s.socials.filter((n) => /^https:\/\//.test(n.url)), banners: s.banners.filter((b) => b.image) };
+      const clean = { ...s, categories: s.categories.filter((c) => c.name.trim()).map((c) => ({ ...c, id: c.id || slugify(c.name) })), nav: s.nav.filter((n) => n.label.trim() && n.path.startsWith('/')), socials: s.socials.filter((n) => /^https:\/\//.test(n.url)), banners: s.banners.filter((b) => b.image) };
       await api.saveSettings(clean); setS(clean); apply(clean); setDirty(false); setMsg('Ajustes guardados.');
     } catch (e) { setMsg(<span className="error">{say(e)}</span>); }
   };

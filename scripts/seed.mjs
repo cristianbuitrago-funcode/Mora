@@ -17,7 +17,7 @@ const db = getFirestore(), ts = Timestamp.fromMillis;
 const { settings, posts, pages } = localContent();
 let comments = [];
 try { comments = JSON.parse(readFileSync('content/comments.json', 'utf8')); } catch { /* sin comentarios migrados */ }
-const docs = [['settings/site', settings],
+const docs = [['settings/site', { ...settings, version: Date.now() }],
   ...posts.map(({ id, ...p }) => ['posts/' + id, { ...p, tokens: searchTokens(p.title, p.labels), publishedAt: ts(p.publishedAt), updatedAt: ts(p.updatedAt || p.publishedAt) }]),
   ...pages.map(({ id, ...p }) => ['pages/' + id, { ...p, updatedAt: ts(p.updatedAt || Date.now()) }]),
   ...comments.map(({ id, ...x }) => ['comments/' + id, { ...x, createdAt: ts(x.createdAt) }])];

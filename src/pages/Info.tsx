@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
 import { useSettings } from '../App';
 import { Socials } from '../components/Chrome';
 import { useTitle } from '../components/ui';
@@ -16,11 +16,6 @@ function Contact() {
   useTitle('Contacto', { description: `Canales de contacto de ${s.siteName}.` }); useScene('horizonte');
   return <main id="contenido"><header className="page-head"><h1>Contacto</h1><p>Escríbenos por cualquiera de nuestros canales.</p>
     {s.email && <p className="actions"><a className="btn" href={`mailto:${s.email}`}>{s.email}</a></p>}<Socials labels /></header></main>;
-}
-function About() {
-  const s = useSettings();
-  useTitle('Acerca de nosotros', { description: s.description }); useScene('horizonte');
-  return <main id="contenido"><header className="page-head"><h1>Acerca de nosotros</h1>{s.tagline && <p className="lede">{s.tagline}</p>}{s.description && <p>{s.description}</p>}<Socials labels /></header></main>;
 }
 function Privacy() {
   const s = useSettings();
@@ -40,5 +35,5 @@ function Privacy() {
 }
 export default function Info() {
   const { pathname } = useLocation();
-  return pathname === '/contacto' ? <Contact /> : pathname === '/privacidad' ? <Privacy /> : pathname === '/acerca' ? <About /> : <NotFound />;
+  return pathname === '/contacto' ? <Contact /> : pathname === '/privacidad' ? <Privacy /> : pathname === '/acerca' ? <Navigate to="/p/acerca-de-nosotros.html" replace /> : <NotFound />;
 }

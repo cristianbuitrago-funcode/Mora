@@ -9,7 +9,7 @@ function serialize(root: HTMLElement) {
   c.querySelectorAll('img[data-real]').forEach((i) => { i.setAttribute('src', i.getAttribute('data-real')!); i.removeAttribute('data-real'); });
   return clean(c.innerHTML);
 }
-const isMedia = (s: string | null) => s?.match(/^\/media\/([\w-]+)\.\w+$/)?.[1];
+const isMedia = (s: string | null) => s?.match(/^\/media\/([A-Za-z0-9]{20})\.\w+$/)?.[1];
 
 export function Editor({ initial, onChange }: { initial: string; onChange: (html: string) => void }) {
   const ref = useRef<HTMLDivElement>(null), file = useRef<HTMLInputElement>(null), range = useRef<Range | null>(null);

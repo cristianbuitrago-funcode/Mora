@@ -8,6 +8,8 @@
       { "source": "/index.html", "destination": "/", "type": 301 },
       { "source": "/feeds/posts/default", "destination": "/feed.xml", "type": 301 },
       { "source": "/search/label/:label", "destination": "/etiqueta/:label", "type": 301 },
+      { "source": "/p/tabla-periodica-de-los-elementos.html", "destination": "/tabla-periodica", "type": 301 },
+      { "source": "/acerca", "destination": "/p/acerca-de-nosotros.html", "type": 301 },
       { "source": "/search", "destination": "/publicaciones", "type": 301 },
       { "regex": "^/(20[0-9]{2})(/[0-9]{2})?/?$", "destination": "/publicaciones", "type": 301 }
     ],
@@ -22,7 +24,7 @@
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
       ] },
       { "source": "!(embed.html)", "headers": [
-        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' https://www.google.com https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' https:; font-src 'self'; connect-src 'self' https://*.googleapis.com https://www.google.com http://127.0.0.1:* ws://127.0.0.1:*; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'" }
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' https://www.google.com https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' https:; font-src 'self'; connect-src 'self' https://*.googleapis.com https://www.google.com https://api.rss2json.com https://api.nasa.gov http://127.0.0.1:* ws://127.0.0.1:*; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'" }
       ] },
       { "source": "/embed.html", "headers": [
         { "key": "Content-Security-Policy", "value": "default-src https: data: blob: 'unsafe-inline' 'unsafe-eval'; frame-ancestors 'self'; object-src 'none'" }

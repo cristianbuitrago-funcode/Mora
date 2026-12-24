@@ -19,9 +19,12 @@ export async function reset() {
   const post = (i, over = {}) => { const id = `2020-01-prueba-${i}`, title = `Prueba ${i} sobre Júpiter`, labels = i % 2 ? ['Etiqueta impar'] : ['Etiqueta par'], t = Timestamp.fromMillis(Date.UTC(2020, 0, i)); b.set(db.doc('posts/' + id), { path: `/2020/01/prueba-${i}.html`, title, html: `<p>Texto de prueba ${i}.</p><img src=x onerror="window.__xss=1"><script>window.__xss=1</script>`, excerpt: `Resumen ${i}`, cover: '', author: 'Autor de prueba', category: i % 2 ? 'quimica' : 'astronomia', labels, tokens: searchTokens(title, labels), status: 'published', publishedAt: t, updatedAt: t, ...over }); };
   for (let i = 1; i <= 12; i++) post(i);
   post(13, { status: 'draft' });
+  post(14, { publishedAt: Timestamp.fromMillis(0), category: 'fisica', labels: [], html: '<form><input name=a></form><p id=q>espera</p><script>document.getElementById("q").textContent="cuestionario activo"</script>' });
   const page = (id, kind, html) => b.set(db.doc('pages/' + id), { path: `/p/${id}.html`, title: 'Página ' + id, html, kind, status: 'published', updatedAt: Timestamp.now() });
   page('interactiva', 'interactive', '<div id="o">sin ejecutar</div><script>let r="aislada";try{parent.document.title;r="NO aislada"}catch(e){}document.getElementById("o").textContent=r</script>');
   page('reloj', 'clock', '');
+  page('noticias', 'news', '');
+  page('apod', 'apod', '');
   await b.commit();
   return u.uid;
 }

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { useSettings } from '../App';
 import { Comments } from '../components/Comments';
-import { RichText } from '../components/RichText';
+import { Interactive, RichText } from '../components/RichText';
 import { fmtDate, Icon, Img, Loading, PostCard, useTitle } from '../components/ui';
 import { useScene } from '../cosmos/Cosmos';
 import { getPost, listPosts, preloaded } from '../data/content';
@@ -52,7 +52,7 @@ export default function PostPage() {
   if (!post) return <main id="contenido" className="reading">{err ? <p className="error" role="alert">No se pudo cargar la publicación. Revisa tu conexión.</p> : <Loading />}</main>;
   const cat = categories.find((c) => c.id === post.category);
   // Si la portada ya aparece dentro del texto no se repite.
-  const showCover = post.cover && !post.html.includes(post.cover);
+  const showCover = post.cover.startsWith('/') && !post.html.includes(post.cover);
   return (
     <main id="contenido" className="reading">
       <article className="paper">
@@ -61,7 +61,7 @@ export default function PostPage() {
           <h1>{post.title}</h1>
         </header>
         {showCover && <Img className="cover" src={post.cover} eager />}
-        <RichText html={post.html} />
+        {/<script/i.test(post.html) ? <Interactive html={post.html} title={post.title} /> : <RichText html={post.html} />}
         {post.labels.length > 0 && <ul className="tags" aria-label="Etiquetas">{post.labels.map((l) => <li key={l}><Link to={`/etiqueta/${encodeURIComponent(l)}`}>{l}</Link></li>)}</ul>}
         <Share title={post.title} />
         <Comments key={post.id} postId={post.id} />

@@ -1,8 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 
-const DEFAULT = ['America/Bogota', 'America/Mexico_City', 'America/New_York', 'America/Argentina/Buenos_Aires', 'Europe/Madrid', 'Africa/Cairo', 'Asia/Kolkata', 'Asia/Tokyo', 'Australia/Sydney'];
+// Ciudades e institutos de metrología de la página original.
+const LABS: Record<string, string> = {
+  'America/Bogota': 'Bogotá', 'Europe/Paris': 'París, BIPM', 'Europe/London': 'Londres, Greenwich', 'Europe/Berlin': 'Berlín, PTB', 'Europe/Rome': 'Roma, INRIM', 'Europe/Madrid': 'Madrid, ROA', 'Europe/Zurich': 'Berna, METAS',
+  'Europe/Vienna': 'Viena, BEV', 'Europe/Stockholm': 'Estocolmo, RISE', 'Europe/Warsaw': 'Varsovia, GUM', 'Europe/Moscow': 'Moscú, VNIIFTRI', 'America/New_York': 'Washington, NIST', 'America/Toronto': 'Ottawa, NRC', 'America/Mexico_City': 'Ciudad de México, CENAM',
+  'America/Lima': 'Lima', 'America/Sao_Paulo': 'Río de Janeiro, ONRJ', 'America/Santiago': 'Santiago, SHOA', 'America/Argentina/Buenos_Aires': 'Buenos Aires, IGN', 'Asia/Tokyo': 'Tokio, NICT', 'Asia/Shanghai': 'Beijing, NTSC', 'Asia/Seoul': 'Seúl, KRISS',
+  'Asia/Kolkata': 'Nueva Delhi, NPLI', 'Europe/Istanbul': 'Ankara, UME', 'Asia/Tehran': 'Teherán, ISIRI', 'Asia/Bangkok': 'Bangkok', 'Africa/Cairo': 'El Cairo, INM', 'Africa/Johannesburg': 'Johannesburgo, NPL', 'Africa/Nairobi': 'Nairobi', 'Australia/Sydney': 'Sídney, NMIA', 'Pacific/Auckland': 'Auckland, MSL',
+};
+const DEFAULT = Object.keys(LABS);
 const zones: string[] = (() => { try { return Intl.supportedValuesOf('timeZone'); } catch { return DEFAULT; } })();
-const city = (z: string) => z.split('/').at(-1)!.replace(/_/g, ' ');
+const city = (z: string) => LABS[z] ?? z.split('/').at(-1)!.replace(/_/g, ' ');
 const pad = (n: number) => String(n).padStart(2, '0');
 /** TAI = UTC + 37 s desde el 1 de enero de 2017, último segundo intercalar aplicado (IERS). */
 const TAI_OFFSET = 37;
@@ -25,7 +32,7 @@ export function WorldClock() {
         <div><dt>Tiempo universal coordinado (UTC)</dt><dd>{hms(now)}</dd></div>
         <div><dt>Tiempo atómico internacional (TAI)</dt><dd>{hms(now + TAI_OFFSET * 1000)}</dd></div>
       </dl>
-      <p className="clock-note">La hora procede del reloj de tu dispositivo, no de un reloj atómico. TAI va {TAI_OFFSET} segundos por delante de UTC desde 2017.</p>
+      <p className="clock-note">La hora procede del reloj de tu dispositivo, no de un reloj atómico. TAI va {TAI_OFFSET} segundos por delante de UTC desde 2017. El segundo SI se define por 9 192 631 770 transiciones del átomo de cesio-133.</p>
       <ul className="zones">{list.map((z) => { const [t, d, o] = fmts.get(z)!; return (
         <li key={z}><b>{city(z)}</b><span className="zone-time">{t.format(now)}</span><span>{d.format(now)}</span><span>{o.formatToParts(now).find((p) => p.type === 'timeZoneName')?.value}</span>
           <button type="button" aria-label={`Quitar ${city(z)}`} onClick={() => update(list.filter((x) => x !== z))}>×</button></li>); })}</ul>
