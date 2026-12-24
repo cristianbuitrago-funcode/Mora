@@ -1,0 +1,40 @@
+{
+  "firestore": { "rules": "firestore.rules", "indexes": "firestore.indexes.json" },
+  "hosting": {
+    "public": "dist",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "trailingSlash": false,
+    "redirects": [
+      { "source": "/index.html", "destination": "/", "type": 301 },
+      { "source": "/feeds/posts/default", "destination": "/feed.xml", "type": 301 },
+      { "source": "/search/label/:label", "destination": "/etiqueta/:label", "type": 301 },
+      { "source": "/search", "destination": "/publicaciones", "type": 301 },
+      { "regex": "^/(20[0-9]{2})(/[0-9]{2})?/?$", "destination": "/publicaciones", "type": 301 }
+    ],
+    "rewrites": [
+      { "regex": "^/20[0-9]{2}/[0-9]{2}/[^/]+\\.html$", "destination": "/app.html" },
+      { "regex": "^/(p|etiqueta|categoria|admin)(/.*)?$", "destination": "/app.html" }
+    ],
+    "headers": [
+      { "source": "**", "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+      ] },
+      { "source": "!(embed.html)", "headers": [
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' https://www.google.com https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' https:; font-src 'self'; connect-src 'self' https://*.googleapis.com https://www.google.com http://127.0.0.1:* ws://127.0.0.1:*; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'" }
+      ] },
+      { "source": "/embed.html", "headers": [
+        { "key": "Content-Security-Policy", "value": "default-src https: data: blob: 'unsafe-inline' 'unsafe-eval'; frame-ancestors 'self'; object-src 'none'" }
+      ] },
+      { "source": "/assets/**", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+      { "source": "/@(media|cosmos)/**", "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000" }] }
+    ]
+  },
+  "emulators": {
+    "auth": { "host": "127.0.0.1", "port": 9099 },
+    "firestore": { "host": "127.0.0.1", "port": 8080 },
+    "hosting": { "host": "127.0.0.1", "port": 5000 },
+    "ui": { "enabled": false }
+  }
+}

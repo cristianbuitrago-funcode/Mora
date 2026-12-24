@@ -1,0 +1,27 @@
+.adm { background: #f3f7fa; color: var(--ink); color-scheme: light; min-height: 100svh; flex: 1; width: 100%; }
+.adm > main { max-width: 52rem; margin: 0 auto; padding: 1.4rem 1rem 8rem; }
+.adm h1 { font-size: 1.6rem; } .adm :focus-visible { outline-color: var(--teal); }
+.adm-top { position: sticky; top: 0; z-index: 4; background: var(--navy); color: #fff; display: flex; align-items: center; gap: .3rem 1rem; padding: 0 1rem; flex-wrap: wrap; }
+.adm-top nav { display: flex; order: 3; width: 100%; overflow-x: auto; } .adm-top nav a { flex: 1; text-align: center; padding: .8rem .7rem; text-decoration: none; color: var(--mist); border-bottom: 3px solid transparent; font-size: .95rem; } .adm-top nav a.active { color: #fff; border-color: var(--cyan); }
+.adm-site { margin-right: auto; font-size: .92rem; padding: .6rem 0; } .adm-top button { background: none; border: 0; min-height: 44px; font-size: .92rem; }
+@media (min-width: 760px) { .adm-top nav { order: 0; width: auto; } .adm-site { order: 1; margin: 0 0 0 auto; } .adm-top button { order: 2; } }
+.adm-head { display: flex; justify-content: space-between; align-items: center; gap: .8rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+.adm .btn.ghost { background: #fff; color: var(--teal); border-color: var(--teal); }
+.login { display: grid; place-content: center; gap: 1rem; padding: 2rem 1.2rem; grid-template-columns: minmax(0, 24rem); } .login form, .form { display: grid; gap: 1.1rem; grid-template-columns: minmax(0, 1fr); }
+.adm label, .field { display: grid; grid-template-columns: minmax(0, 1fr); gap: .35rem; font-weight: 600; font-size: .95rem; min-width: 0; }
+.adm :is(input:not([type=checkbox], [type=file]), select, textarea) { font-weight: 400; font-size: 1rem; width: 100%; min-height: 46px; padding: .6rem .75rem; border: 1px solid #8fa7ba; border-radius: 6px; background: #fff; }
+.adm label.check { display: flex; align-items: center; gap: .6rem; font-weight: 500; min-height: 44px; } .check input { width: 21px; height: 21px; }
+.cols { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.linkish { background: none; border: 0; color: var(--teal); text-decoration: underline; min-height: 44px; padding: 0 .2rem; display: inline-flex; align-items: center; } .danger { color: #b3261e; }
+.inline { display: flex; flex-wrap: wrap; gap: .2rem 1.1rem; align-items: center; }
+.rows { list-style: none; margin: 0 0 1.4rem; padding: 0; background: #fff; border-radius: 8px; border: 1px solid var(--rule); } .rows li { padding: .85rem 1rem; } .rows li + li { border-top: 1px solid var(--rule); } .rows li > a { font-weight: 600; text-decoration: none; display: block; padding: .2rem 0; } .rows p { font-size: .92rem; color: var(--ink-2); } .rows .said { color: var(--ink); font-size: 1rem; } .rows .hid .said { opacity: .5; }
+.st { font-weight: 600; color: #8a5300; } .st.on { color: #0b6b4f; }
+.filebtn { position: relative; width: max-content; cursor: pointer; } .adm label.filebtn { display: inline-flex; } .filebtn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.cover-prev { max-width: 14rem; max-height: 10rem; object-fit: cover; border-radius: 6px; }
+.tools { position: sticky; top: 97px; z-index: 2; display: flex; gap: 2px; overflow-x: auto; background: #e2ecf3; padding: 4px; border-radius: 6px 6px 0 0; border: 1px solid #8fa7ba; border-bottom: 0; } .tools button { flex: none; border: 0; background: none; min-width: 44px; height: 44px; padding: 0 .7rem; border-radius: 5px; white-space: nowrap; font-size: .95rem; } .tools button:hover { background: #fff; }
+@media (min-width: 760px) { .tools { top: 48px; flex-wrap: wrap; } }
+.edit { min-height: 20rem; padding: 1rem; background: #fff; border: 1px solid #8fa7ba; border-radius: 0 0 6px 6px; } .edit:focus-visible { outline-offset: -2px; }
+.adm textarea.code { font: 400 .88rem/1.5 ui-monospace, monospace; }
+.savebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; background: #fff; border-top: 1px solid var(--rule); padding: .6rem 1rem calc(.6rem + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; gap: .4rem .8rem; justify-content: flex-end; align-items: center; } .savebar p { margin-right: auto; font-size: .92rem; } @media (max-width: 560px) { .savebar p:not(:empty) { width: 100%; } }
+.adm fieldset { border: 1px solid var(--rule); background: #fff; border-radius: 8px; padding: 1rem; margin: 0; min-width: 0; display: grid; gap: .9rem; } .adm legend { font-weight: 650; padding: 0 .4rem; }
+.multi { display: grid; gap: .8rem; } .multi-row { display: grid; gap: .5rem; padding-bottom: .8rem; border-bottom: 1px solid var(--rule); } .multi-act { display: flex; } .multi-act button { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; color: var(--ink-2); } .multi-act button:disabled { opacity: .3; }

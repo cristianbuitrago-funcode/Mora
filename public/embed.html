@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Contenido interactivo</title>
+<script>
+// Se carga siempre dentro de un iframe con sandbox="allow-scripts": origen opaco, sin acceso a la web, sesión ni datos.
+addEventListener('message', function once(e) {
+  if (e.source !== parent || !e.data || typeof e.data.html !== 'string') return;
+  removeEventListener('message', once);
+  var size = '<script>new ResizeObserver(function(){parent.postMessage({embedHeight:document.documentElement.scrollHeight},"*")}).observe(document.body||document.documentElement)<\/script>';
+  document.open();
+  document.write('<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><base target="_blank"><style>html{height:auto}body{margin:0;font-family:system-ui,sans-serif;color:#0e1a33;background:#fff}img{max-width:100%}</style></head><body>' + e.data.html + size + '</body></html>');
+  document.close();
+});
+parent.postMessage({ embedReady: true }, '*');
+</script>
+</html>

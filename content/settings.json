@@ -1,0 +1,32 @@
+{
+  "siteName": "Astroquímica Web",
+  "tagline": "",
+  "description": "",
+  "commentsEnabled": true,
+  "email": "",
+  "socials": [
+    { "label": "X", "url": "https://x.com/QuimicaAstro" },
+    { "label": "Facebook", "url": "https://www.facebook.com/QuimicaAstro" },
+    { "label": "Instagram", "url": "https://www.instagram.com/grupo_astro_quimica/" },
+    { "label": "YouTube", "url": "https://www.youtube.com/@astro-quimica" }
+  ],
+  "categories": [
+    { "id": "noticias", "name": "Noticias" },
+    { "id": "astronomia", "name": "Astronomía" },
+    { "id": "quimica", "name": "Química" }
+  ],
+  "nav": [
+    { "label": "Noticias astronómicas", "path": "/p/convertidor-cientifico.html", "main": true },
+    { "label": "Astronomía", "path": "/categoria/astronomia", "main": true },
+    { "label": "Química", "path": "/categoria/quimica", "main": true },
+    { "label": "Tabla periódica", "path": "/tabla-periodica", "main": true },
+    { "label": "Tiempo atómico mundial", "path": "/p/reloj-mundial_23.html", "main": true },
+    { "label": "Publicaciones", "path": "/publicaciones", "main": true },
+    { "label": "Calendario navideño", "path": "/p/adviento-cientifico.html" },
+    { "label": "Cuestionario de fin de año", "path": "/p/cuestionario-fin-de-ano.html" },
+    { "label": "Acerca de nosotros", "path": "/acerca" },
+    { "label": "Contacto", "path": "/contacto" },
+    { "label": "Apóyanos", "path": "/p/apoyanos.html" }
+  ],
+  "banners": []
+}

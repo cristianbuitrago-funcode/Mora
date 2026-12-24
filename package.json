@@ -1,0 +1,47 @@
+{
+  "name": "astroquimica-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "content": "node scripts/build-snapshot.mjs public",
+    "dev": "npm run content && vite",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run content && tsc --noEmit && vite build && node scripts/prerender.mjs",
+    "preview": "vite preview",
+    "emulators": "firebase emulators:start --project demo-astroquimica",
+    "seed:emulator": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 node scripts/seed.mjs --project demo-astroquimica",
+    "seed": "node scripts/seed.mjs",
+    "import": "node scripts/import-blogger.mjs",
+    "test:unit": "vitest run tests/unit",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-astroquimica \"vitest run tests/rules\"",
+    "test:e2e": "firebase emulators:exec --only auth,firestore,hosting --project demo-astroquimica \"node tests/e2e.mjs\"",
+    "deploy": "npm run build && firebase deploy"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/source-serif-4": "^5.3.2",
+    "dompurify": "^3.5.2",
+    "firebase": "^13.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.5"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "firebase-admin": "^14.7.0",
+    "firebase-tools": "^15.40.0",
+    "jsdom": "^31.3.0",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

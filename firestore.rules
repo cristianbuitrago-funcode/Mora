@@ -1,0 +1,120 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Administrador = cuenta con contraseña cuyo UID existe en /admins.
+    // Esa colección solo se escribe desde la consola de Firebase o con el script de servidor.
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    match /settings/{id} {
+      allow get: if true;
+      allow write: if isAdmin();
+    }
+
+    match /posts/{id} {
+      function validPost() {
+        let d = request.resource.data;
+        return d.title is string && d.title.size() > 0 && d.title.size() <= 300
+          && d.path is string && d.html is string && d.html.size() < 900000
+          && d.status in ['draft', 'published'] && d.publishedAt is timestamp
+          && d.labels is list && d.category is string;
+      }
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow create, update: if isAdmin() && validPost();
+      allow delete: if isAdmin();
+    }
+
+    match /pages/{id} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.title is string && request.resource.data.title.size() <= 300
+        && request.resource.data.html is string && request.resource.data.html.size() < 900000
+        && request.resource.data.status in ['draft', 'published'];
+      allow delete: if isAdmin();
+    }
+
+    // Imágenes comprimidas en el navegador (sustituyen a Firebase Storage).
+    match /media/{id} {
+      allow get: if true;
+      allow list, delete: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.data is bytes && request.resource.data.data.size() <= 700000
+        && request.resource.data.type in ['image/webp', 'image/jpeg', 'image/png', 'image/gif'];
+      allow update: if false;
+    }
+
+    match /comments/{id} {
+      function validComment() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['postId', 'name', 'text', 'uid', 'official', 'status', 'createdAt'])
+          && d.keys().hasAll(['postId', 'name', 'text', 'uid', 'official', 'status', 'createdAt'])
+          && d.uid == request.auth.uid
+          && d.name is string && d.name.size() >= 2 && d.name.size() <= 40
+          && !d.name.lower().matches('(?s).*https?:.*')
+          && d.text is string && d.text.size() >= 2 && d.text.size() <= 1000
+          && d.text.trim().size() >= 2 && d.name.trim().size() >= 2
+          && !d.text.lower().matches('(?s).*https?://.*https?://.*')
+          && d.status == 'visible'
+          && d.createdAt == request.time;
+      }
+      // Cada comentario debe ir en el mismo lote que su registro de frecuencia.
+      function rateRecorded() {
+        return getAfter(/databases/$(database)/documents/rateLimits/$(request.auth.uid)).data.lastCommentId == id;
+      }
+      function open(postId) {
+        return get(/databases/$(database)/documents/posts/$(postId)).data.status == 'published'
+          && get(/databases/$(database)/documents/settings/site).data.commentsEnabled == true;
+      }
+      allow read: if resource.data.status == 'visible' || isAdmin();
+      allow create: if request.auth != null && validComment()
+        && !exists(/databases/$(database)/documents/bans/$(request.auth.uid))
+        && open(request.resource.data.postId)
+        && rateRecorded()
+        && (request.resource.data.official == false || isAdmin());
+      // Nadie edita textos: el administrador solo puede ocultar, mostrar o eliminar.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['visible', 'hidden'];
+      allow delete: if isAdmin();
+    }
+
+    match /rateLimits/{uid} {
+      function base() {
+        let d = request.resource.data;
+        return request.auth != null && request.auth.uid == uid
+          && d.keys().hasOnly(['lastAt', 'lastCommentId', 'windowStart', 'count'])
+          && d.lastAt == request.time
+          && d.lastCommentId is string
+          && !exists(/databases/$(database)/documents/comments/$(d.lastCommentId))
+          && existsAfter(/databases/$(database)/documents/comments/$(d.lastCommentId));
+      }
+      function freshWindow() {
+        return request.resource.data.windowStart == request.time && request.resource.data.count == 1;
+      }
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create: if base() && freshWindow();
+      allow update: if base()
+        && request.time > resource.data.lastAt + duration.value(15, 's')
+        && ((request.time < resource.data.windowStart + duration.value(1, 'd')
+              && request.resource.data.windowStart == resource.data.windowStart
+              && request.resource.data.count == resource.data.count + 1
+              && request.resource.data.count <= 40)
+            || (request.time >= resource.data.windowStart + duration.value(1, 'd') && freshWindow()));
+      allow list, delete: if false;
+    }
+
+    match /bans/{uid} {
+      allow read, write: if isAdmin();
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}
