@@ -6,8 +6,9 @@ Nada de esto se ha ejecutado aún contra un proyecto real: se probó con los emu
 
 1. Firebase → Configuración → **Cuentas de servicio** → generar clave privada. Es secreta: no la compartas ni la subas al repositorio.
 2. GitHub → repositorio → **Settings → Secrets and variables → Actions → New repository secret**: nombre `FIREBASE_SERVICE_ACCOUNT` y, como valor, todo el contenido del archivo.
-3. **Actions → Instalación inicial → Run workflow**.
-4. Borra el archivo del celular. La tarea «Publicar sitio» sigue usando el secreto cada 6 horas.
+3. Google Cloud → IAM: añade a la cuenta `firebase-adminsdk-…` el rol **Administrador de índices de Cloud Datastore**. El que trae no basta para los índices.
+4. **Actions → Instalación inicial → Run workflow**.
+5. Borra el archivo del celular. La tarea «Publicar sitio» sigue usando el secreto cada 6 horas.
 
 Las secciones siguientes son la alternativa con computador o para otro proyecto. La configuración pública está en `.env.production`, que tiene prioridad sobre `.env`.
 

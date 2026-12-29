@@ -20,10 +20,12 @@ jobs:
           node -e 'try{const k=JSON.parse(process.env.SA);if(!k.private_key||!k.client_email||k.project_id!==JSON.parse(require("fs").readFileSync(".firebaserc")).projects.default)throw 0}catch{console.log("::error::El secreto no es la clave completa de este proyecto: copia todo el archivo, de la primera { a la última }");process.exit(1)}'
           umask 077; printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
-      - name: Reglas, contenido, administrador e índices
+      - name: Reglas, contenido y administrador
         run: node scripts/setup.mjs --project "$(node -p "JSON.parse(require('fs').readFileSync('.firebaserc')).projects.default")"
       - run: npm run build
       - name: Publicar
         run: npx firebase deploy --only hosting --non-interactive
+      - name: Índices para comentarios y listados
+        run: node scripts/setup.mjs --project "$(node -p "JSON.parse(require('fs').readFileSync('.firebaserc')).projects.default")" --indices
       - if: always()
         run: rm -f "$RUNNER_TEMP/sa.json"
