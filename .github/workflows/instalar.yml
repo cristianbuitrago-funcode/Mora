@@ -16,6 +16,8 @@ jobs:
         env: { SA: '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' }
         run: |
           if [ -z "$SA" ]; then echo "::error::Falta el secreto FIREBASE_SERVICE_ACCOUNT"; exit 1; fi
+          # Se valida sin mostrar nada: un error de lectura podría imprimir parte de la clave.
+          node -e 'try{const k=JSON.parse(process.env.SA);if(!k.private_key||!k.client_email||k.project_id!==JSON.parse(require("fs").readFileSync(".firebaserc")).projects.default)throw 0}catch{console.log("::error::El secreto no es la clave completa de este proyecto: copia todo el archivo, de la primera { a la última }");process.exit(1)}'
           umask 077; printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
       - name: Reglas, contenido, administrador e índices
