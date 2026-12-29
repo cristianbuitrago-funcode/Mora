@@ -5,6 +5,7 @@ public/data
 .env.*
 !.env.example
 !.env.test
+!.env.production
 .firebase
 *.log
 service-account*.json

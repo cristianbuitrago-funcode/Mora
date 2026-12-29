@@ -9,7 +9,7 @@ Diciembre de 2026, con los emuladores oficiales de Firebase y Chromium.
 | Tipos y compilación | Sin errores | `npm run build` |
 
 ```bash
-npm run content && npx vite build --mode test && MODE=test node scripts/prerender.mjs && npm run test:e2e
+MODE=test npm run content && npx vite build --mode test && MODE=test node scripts/prerender.mjs && npm run test:e2e
 ```
 
 Después, vuelve a ejecutar `npm run build` antes de desplegar.

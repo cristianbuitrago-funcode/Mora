@@ -1,0 +1,27 @@
+# Se ejecuta a mano una sola vez: reglas, contenido, administrador, índices y primera publicación.
+name: Instalación inicial
+on: workflow_dispatch
+concurrency: { group: publicar, cancel-in-progress: false }
+permissions: { contents: read }
+jobs:
+  instalar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Preparar la clave
+        env: { SA: '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' }
+        run: |
+          if [ -z "$SA" ]; then echo "::error::Falta el secreto FIREBASE_SERVICE_ACCOUNT"; exit 1; fi
+          umask 077; printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+      - name: Reglas, contenido, administrador e índices
+        run: node scripts/setup.mjs --project "$(node -p "JSON.parse(require('fs').readFileSync('.firebaserc')).projects.default")"
+      - run: npm run build
+      - name: Publicar
+        run: npx firebase deploy --only hosting --non-interactive
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"

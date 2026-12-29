@@ -2,6 +2,15 @@
 
 Nada de esto se ha ejecutado aún contra un proyecto real: se probó con los emuladores oficiales. Hace falta un computador una sola vez; después todo se administra desde el celular.
 
+## Solo con celular (proyecto `astro-2c9bf`, ya configurado)
+
+1. Firebase → Configuración → **Cuentas de servicio** → generar clave privada. Es secreta: no la compartas ni la subas al repositorio.
+2. GitHub → repositorio → **Settings → Secrets and variables → Actions → New repository secret**: nombre `FIREBASE_SERVICE_ACCOUNT` y, como valor, todo el contenido del archivo.
+3. **Actions → Instalación inicial → Run workflow**.
+4. Borra el archivo del celular. La tarea «Publicar sitio» sigue usando el secreto cada 6 horas.
+
+Las secciones siguientes son la alternativa con computador o para otro proyecto. La configuración pública está en `.env.production`, que tiene prioridad sobre `.env`.
+
 ## 1. Crear el proyecto
 
 1. En https://console.firebase.google.com crea un proyecto con la cuenta de Google del dueño. Deja el plan **Spark** (gratis, sin tarjeta). No hace falta Analytics.
@@ -16,10 +25,9 @@ Nada de esto se ha ejecutado aún contra un proyecto real: se probó con los emu
 
 ```bash
 npm ci
-cp .env.example .env
 ```
 
-Rellena `.env` con los valores del paso anterior y con `VITE_SITE_URL` (por ejemplo `https://ID.web.app`, sin barra final). Si creaste `.env.local` para desarrollo, bórralo.
+Edita `.env.production` y `.firebaserc` con los valores del paso anterior y con `VITE_SITE_URL` (por ejemplo `https://ID.web.app`, sin barra final). Si creaste `.env.local` para desarrollo, bórralo.
 
 ## 3. Reglas, contenido y primer administrador
 
@@ -48,7 +56,6 @@ Comprueba portada, una publicación, `/tabla-periodica`, `/admin`, un comentario
 
 Los cambios del panel se ven sin esto, pero buscadores y vistas previas en redes usan el HTML de la última compilación. En GitHub → **Settings → Secrets and variables → Actions**:
 
-- **Variables**: las `VITE_*` de tu `.env`.
 - **Secreto** `FIREBASE_SERVICE_ACCOUNT`: JSON de una cuenta de servicio creada solo para esto, con el rol **Administrador de Firebase Hosting**. Si el despliegue indica que falta un permiso, añade solo ese.
 
 GitHub ejecuta la programación únicamente desde la rama predeterminada, así que el código debe estar allí. Además se ejecuta con cada cambio en `main`; si tu rama tiene otro nombre, ajústalo en `publicar.yml`. Pruébalo a mano en **Actions → Publicar sitio → Run workflow**. GitHub puede pausar las tareas programadas de repositorios públicos sin actividad.
