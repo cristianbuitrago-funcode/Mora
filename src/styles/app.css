@@ -40,7 +40,8 @@ button { cursor: pointer; }
 .skip { position: absolute; left: -999px; } .skip:focus { left: 1rem; top: 1rem; background: var(--paper); color: var(--ink); padding: .6rem 1rem; z-index: 9; }
 .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: .4rem; padding: .7rem var(--gutter); transition: background .3s; }
 .top.solid { background: var(--void); border-bottom: 1px solid var(--line); }
-.brand { display: flex; align-items: center; gap: .65rem; text-decoration: none; font-weight: 680; font-stretch: 112%; margin-right: auto; white-space: nowrap; min-height: 44px; }
+.brand { display: flex; align-items: center; gap: .65rem; text-decoration: none; font-weight: 680; font-stretch: 112%; margin-right: auto; min-width: 0; line-height: 1.15; text-wrap: balance; min-height: 44px; }
+.brand img { flex: none; } .top > button, .top-nav { flex: none; }
 .top-nav { display: none; gap: .1rem; }
 .top-nav a { text-decoration: none; padding: .55rem .7rem; font-size: .93rem; color: var(--mist); border-radius: 6px; }
 .top-nav a:hover { color: var(--star); } .top-nav a.active { color: var(--cyan); }
@@ -68,7 +69,7 @@ button { cursor: pointer; }
 
 /* ---------- Portada ---------- */
 .hero { min-height: calc(100svh - 4rem); padding: 4rem var(--gutter) 7rem; max-width: calc(var(--wide) + 2 * var(--gutter)); margin: 0 auto; display: flex; flex-direction: column; justify-content: center; }
-.hero h1 { font-size: clamp(2.7rem, 1rem + 7vw, 6.2rem); font-stretch: 122%; font-weight: 700; line-height: .98; max-width: 9.5em; letter-spacing: -.03em; }
+.hero h1 { font-size: clamp(2rem, .8rem + 7.4vw, 6.2rem); font-stretch: 122%; font-weight: 700; line-height: .98; max-width: 9.5em; letter-spacing: -.03em; }
 .lede { font: 400 clamp(1.12rem, 1rem + .6vw, 1.4rem)/1.5 var(--read); color: #d5e5ef; max-width: 34ch; margin-top: 1.5rem; }
 .page-head .lede { max-width: 54ch; }
 .world { min-height: 96svh; display: flex; align-items: center; padding: 7rem var(--gutter); }

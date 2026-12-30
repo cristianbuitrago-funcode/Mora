@@ -43,7 +43,7 @@ En **Configuración del proyecto → Cuentas de servicio** genera una clave priv
 npm run seed -- --project ID --key /ruta/clave.json --admin correo-del-dueño
 ```
 
-Son unas 170 escrituras (el límite gratuito es de 20.000 al día). Repetirlo es seguro: conserva lo que ya existe. Al terminar, **borra la clave** y revócala en Google Cloud → Cuentas de servicio.
+Son unas 170 escrituras (el límite gratuito es de 20.000 al día). Repetirlo es seguro: si el sitio ya tiene contenido no carga nada. Al terminar, **borra la clave** y revócala en Google Cloud → Cuentas de servicio.
 
 ## 4. Publicar
 
@@ -65,7 +65,7 @@ GitHub ejecuta la programación únicamente desde la rama predeterminada, así q
 
 Solo cuando el sitio nuevo esté revisado:
 
-1. Si se publicó algo en Blogger desde la migración, ejecuta `npm run import -- --blog https://astroquimicaweb.blogspot.com`, revisa los cambios, y repite el sembrado y el despliegue.
+1. Si se publicó algo en Blogger desde la migración, ejecuta `npm run import -- --blog https://astroquimicaweb.blogspot.com`, revisa los cambios, y repite el sembrado con `--faltantes` y el despliegue. Ojo: también vuelve a crear lo que se haya eliminado en el panel.
 2. En Blogger → **Tema**, descarga una copia de seguridad.
 3. Pega [redireccion-blogger.html](redireccion-blogger.html) con tu dirección. Las rutas son idénticas.
 
